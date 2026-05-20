@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Records</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #00d2ff;
+            --secondary-color: #3a7bd5;
+            --danger-color: #ff4b4b;
+            --glass-bg: rgba(16, 20, 30, 0.85); /* تغميق الخلفية قليلاً */
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-color: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: url('https://png.pngtree.com/thumb_back/fh260/background/20221226/pngtree-technology-background-blue-background-technology-line-website-poster-background-image_1498278.jpg');
+            background-size: cover;
+            background-position: center;
+            color: var(--text-color);
+            padding: 20px;
+        }
+
+        .admin-container {
+            width: 100%;
+            max-width: 950px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            animation: slideIn 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-info h2 { font-size: 24px; font-weight: 600; letter-spacing: 0.5px; }
+        .header-info p { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 5px; }
+
+        .header-actions { display: flex; gap: 10px; }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid transparent;
+        }
+
+        .btn-danger {
+            background: rgba(255, 75, 75, 0.15);
+            color: #ff6b6b;
+            border-color: rgba(255, 75, 75, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-color);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(255, 75, 75, 0.4);
+        }
+
+        .btn-back {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+        }
+
+        .btn-back:hover {
+            background: rgba(255,255,255,0.15);
+            border-color: rgba(255,255,255,0.4);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 600px; /* لضمان عدم انكماش الجدول كثيراً */
+        }
+
+        thead {
+            background: rgba(0, 210, 255, 0.1);
+        }
+
+        th, td {
+            text-align: left;
+            padding: 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        th {
+            color: var(--primary-color);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1.5px;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background: rgba(255,255,255,0.03); }
+
+        /* تنسيق خاص للأرقام لتكون على اليمين */
+        td.is-phone {
+            text-align: right;
+            direction: ltr; /* للأرقام الإنجليزية */
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #a8d8ff;
+        }
+
+        td.is-email {
+            color: #a8d8ff;
+            font-weight: 500;
+        }
+
+        .pass-cell {
+            font-family: 'Courier New', monospace;
+            background: rgba(0,0,0,0.4);
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #ffcece;
+            letter-spacing: 1px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: rgba(255,255,255,0.4);
+            display: none;
+        }
+        
+        .empty-state.visible { display: block; }
+
+        .stat-badge {
+            background: rgba(0, 210, 255, 0.2);
+            color: var(--primary-color);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-left: 5px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="admin-container">
+        <div class="admin-header">
+            <div class="header-info">
+                <h2>Captured Data <span id="recordCount" class="stat-badge">0</span></h2>
+                <p>Includes emails, phone numbers, and passwords.</p>
+            </div>
+            <div class="header-actions">
+                <a href="login.html" class="btn btn-back">Back to Login</a>
+                <button onclick="clearAllData()" class="btn btn-danger">Clear All Data</button>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">ID</th>
+                        <th>User Input (Email/Phone)</th>
+                        <th>Password</th>
+                        <th style="width: 180px;">Time</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Rows will be injected here -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="emptyState" class="empty-state">
+            <div style="font-size: 40px; margin-bottom: 10px;">📭</div>
+            No records found yet. Go to the login page to test.
+        </div>
+    </div>
+
+    <script>
+        // Load Data when page opens
+        document.addEventListener('DOMContentLoaded', loadData);
+
+        function loadData() {
+            const tableBody = document.getElementById('tableBody');
+            const emptyState = document.getElementById('emptyState');
+            const countBadge = document.getElementById('recordCount');
+            
+            // استخدام المفتاح 'fb_data' ليتطابق مع صفحة فيسبوك
+            const records = JSON.parse(localStorage.getItem('fb_data')) || [];
+
+            tableBody.innerHTML = '';
+            
+            // تحديث العداد
+            countBadge.innerText = records.length;
+
+            if (records.length === 0) {
+                emptyState.classList.add('visible');
+            } else {
+                emptyState.classList.remove('visible');
+                // عكس الترتيب لعرض الأحدث أولاً
+                const reversedRecords = [...records].reverse();
+                
+                reversedRecords.forEach((record, index) => {
+                    const row = document.createElement('tr');
+                    const realIndex = records.length - index;
+                    
+                    // تحديد ما إذا كان الإدخال رقماً أم إيميلاً للتنسيق
+                    // إذا كان الإدخال يحتوي على أرقام فقط، نعتبره هاتفاً للتنسيق
+                    const isPhone = /^[0-9]+$/.test(record.data);
+                    const inputClass = isPhone ? 'is-phone' : 'is-email';
+
+                    row.innerHTML = `
+                        <td style="opacity:0.5; font-size:12px;">#${realIndex}</td>
+                        <td class="${inputClass}">${record.data}</td>
+                        <td><div class="pass-cell">${record.password}</div></td>
+                        <td style="color: rgba(255,255,255,0.5); font-size: 12px;">${record.timestamp}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+        }
+
+        function clearAllData() {
+            if(confirm('Are you sure you want to permanently delete all captured data?')) {
+                // مسح المفتاح الصحيح
+                localStorage.removeItem('fb_data');
+                loadData();
+            }
+        }
+    </script>
+</body>
+</html>
